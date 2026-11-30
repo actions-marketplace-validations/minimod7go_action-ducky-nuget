@@ -1,6 +1,6 @@
 # Ducky NuGet Mod Publisher
 
-GitHub Action for packaging and publishing game mods to NuGet servers following the [NuGet Mod Packaging Specification v1.0](https://github.com/ducky7go/dukcy-package-spec).
+GitHub Action for packaging and publishing game mods to NuGet servers following the [NuGet Mod Packaging Specification v1.0](https://github.com/minimod7go/dukcy-package-spec).
 
 ## Features
 
@@ -30,7 +30,7 @@ jobs:
           sudo apt-get install -y mono-complete
 
       - name: Pack Mod (no push)
-        uses: ducky7go/action-ducky-nuget@v1
+        uses: minimod7go/action-ducky-nuget@v1
         with:
           mod_folder_path: './mods/MyMod'
           push: false
@@ -71,7 +71,7 @@ jobs:
           user: ${{ secrets.NUGET_USER }}  # Your nuget.org username (not email)
 
       - name: Publish Mod to NuGet
-        uses: ducky7go/action-ducky-nuget@v1
+        uses: minimod7go/action-ducky-nuget@v1
         with:
           mod_folder_path: './mods/MyMod'
           nuget_api_key: ${{ steps.login.outputs.NUGET_API_KEY }}
@@ -92,7 +92,7 @@ jobs:
           sudo apt-get install -y mono-complete
 
       - name: Publish Mod to NuGet
-        uses: ducky7go/action-ducky-nuget@v1
+        uses: minimod7go/action-ducky-nuget@v1
         with:
           mod_folder_path: './mods/MyMod'
           nuget_api_key: ${{ secrets.NUGET_API_KEY }}
@@ -102,7 +102,7 @@ jobs:
 
 ```yaml
 - name: Publish to Custom NuGet Server
-  uses: ducky7go/action-ducky-nuget@v1
+  uses: minimod7go/action-ducky-nuget@v1
   with:
     mod_folder_path: './mods/MyMod'
     nuget_server: 'https://my-nuget-server.com/v3/index.json'
@@ -205,7 +205,7 @@ jobs:
           sed -i "s/^version = .*/version = ${{ steps.version.outputs.version }}/" mods/MyMod/info.ini
 
       - name: Publish to NuGet
-        uses: ducky7go/action-ducky-nuget@v1
+        uses: minimod7go/action-ducky-nuget@v1
         with:
           mod_folder_path: './mods/MyMod'
           nuget_api_key: ${{ secrets.NUGET_API_KEY }}
@@ -256,7 +256,7 @@ jobs:
 
 ## Implementation
 
-This action is a thin wrapper around [`@ducky7go/ducky-cli`](https://github.com/ducky7go/ducky-cli), which handles all NuGet packaging logic. The action:
+This action is a thin wrapper around [`@ducky7go/ducky-cli`](https://github.com/minimod7go/ducky-cli), which handles all NuGet packaging logic. The action:
 - Accepts GitHub Action inputs and translates them to CLI arguments
 - Executes `ducky nuget push` with the `--pack` flag
 - Preserves all existing input/output interfaces for backward compatibility
