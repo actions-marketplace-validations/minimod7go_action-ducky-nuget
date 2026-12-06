@@ -2,15 +2,16 @@
 
 ## Project overview
 
-`minimod7go/action-ducky-nuget` is a GitHub Action ("Ducky NuGet Mod Publisher", `action.yml`) that packs a game mod folder (for "Escape from Duckov") into a `.nupkg` and optionally pushes it to NuGet (nuget.org by default, or a custom server). It implements the packaging spec in `minimod7go/dukcy-package-spec`. Mod authors consume it with `uses: minimod7go/action-ducky-nuget@v1`. The action is a thin wrapper: packing and validation live in `@minimod7go/ducky-cli`.
+`minimod7go/action-ducky-nuget` is a GitHub Action ("Ducky NuGet Mod Publisher", `action.yml`) that packs a game mod folder (for "Escape from Duckov") into a `.nupkg` and optionally pushes it to NuGet (nuget.org by default, or a custom server). It implements the packaging spec in `minimod7go/dukcy-package-spec`. Mod authors consume it with `uses: minimod7go/action-ducky-nuget@v1`. The action is a thin wrapper: packing and validation live in `@ducky7go/ducky-cli`.
 
 ## Repository layout
 
 - `action.yml` - inputs `mod_folder_path`, `nuget_server`, `nuget_api_key`, `push`; outputs `success`, `package_path`, `version`, `error`; runtime `node20`, entry `dist/index.js`.
-- `src/index.ts` - the only source file. It checks that the mod folder and `info.ini` exist, reads `version` from `info.ini` with a regex, then runs `npx -y @minimod7go/ducky-cli nuget push <folder> --pack [--server ..] [--api-key ..]` (push=true) or `nuget pack <folder>` (push=false). It parses `Package created: <path>.nupkg` from stdout to set `package_path`.
+- `src/index.ts` - the only source file. It checks that the mod folder and `info.ini` exist, reads `version` from `info.ini` with a regex, then runs `npx -y @ducky7go/ducky-cli nuget push <folder> --pack [--server ..] [--api-key ..]` (push=true) or `nuget pack <folder>` (push=false). It parses `Package created: <path>.nupkg` from stdout to set `package_path`.
 - `dist/` - ncc bundle committed to git: `index.js`, `licenses.txt`, and `index.d.ts` / `index.d.ts.map`. GitHub runs `dist/index.js`.
 - `DisplayItemValue/` - sample mod (`info.ini`, `DisplayItemValue.dll`, `preview.png`) used by this repo's own workflows.
 - `.github/workflows/`: `publish-mod.yml` (on `v*` tag: rewrites the version in `DisplayItemValue/info.ini` in the runner's working tree, logs in to NuGet via OIDC, runs `uses: ./`), `test-pack-only.yml` (PRs touching `src/**`, `action.yml` or itself; pack-only and default-push cases), `release-drafter.yml`.
+- `.gitea/workflows/sync-main.yml` - pushes `main` to GitHub, fast-forward only (never `--force` or `--mirror`).
 
 ## Build / test / run
 
@@ -32,13 +33,13 @@ Runner requirement: ducky-cli runs `nuget.exe` through Mono on Linux, so `mono-c
 
 ## Gotchas
 
-- `@minimod7go/ducky-cli` is unpinned at runtime. `src/index.ts` runs `npx -y @minimod7go/ducky-cli`, which fetches the latest published version; the `^0.0.4` in `package.json` does not control what runs.
+- `@ducky7go/ducky-cli` is unpinned at runtime. `src/index.ts` runs `npx -y @ducky7go/ducky-cli`, which fetches the latest published version; the `^0.0.4` in `package.json` does not control what runs.
 - README says the action validates `info.ini`, the DLL name and SemVer. That validation is done by ducky-cli; `src/index.ts` only checks that the folder and `info.ini` exist.
 - The `version` output is a regex on `info.ini` (default `1.0.0`), independent of what ducky-cli packs.
-- README and workflows pin `@v1`, but this repo has no `v1` tag locally or on origin. Tags are `v0.1.0` to `v0.1.9` and `v1.0.0`, `v1.0.1`, `v1.1.0`, `v1.1.1`. Check the tag before changing any `@v1` reference.
+- README and workflows pin `@v1`, but this repo has no `v1` tag locally or on origin. Tags are `v0.1.0` to `v0.1.9` and `v1.0.0`, `v1.0.1`, `v1.1.0`, `v1.1.1`, `v1.1.2`. Check the tag before changing any `@v1` reference.
 - `test-default-push` in `test-pack-only.yml` uses `continue-on-error` and its verify step only prints a note, so it cannot fail the job.
 
 ## Related repositories
 
-- `minimod7go/ducky-cli` - npm package `@minimod7go/ducky-cli`, runs the real pack and push.
+- `minimod7go/ducky-cli` - npm package `@ducky7go/ducky-cli`, runs the real pack and push.
 - `minimod7go/dukcy-package-spec` - the NuGet mod packaging specification this action implements.
